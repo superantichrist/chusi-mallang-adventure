@@ -52,15 +52,14 @@ body {
   }
 }
 
-/* 16:9 Viewport */
+/* Responsive Viewport (fills screen nicely in both portrait & landscape!) */
 .viewport-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  max-height: 70dvh;
+  flex: 1;
+  min-height: 240px;
   background: #8fd3ff;
   overflow: hidden;
-  flex-shrink: 0;
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
@@ -265,9 +264,8 @@ body {
 
 /* Handheld Gamepad Dock! */
 .gamepad-dock {
-  flex: 1;
-  min-height: 150px;
-  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  flex: 0 0 auto;
+  padding: 14px 16px calc(22px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, #271a4a 0%, #191032 100%);
   border-top: 2px solid rgba(255, 216, 59, 0.24);
   display: flex;

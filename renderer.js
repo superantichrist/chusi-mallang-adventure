@@ -91,22 +91,27 @@ export class AdventureRenderer {
     const ctx = this.ctx;
     const s = engine.state;
 
+    // Uniform vertical scaling: zero distortion on both mobile portrait and widescreen!
+    const scale = this.canvas.height / VIEW_H;
+    const viewW = Math.max(240, this.canvas.width / scale);
+    engine.setViewWidth(viewW);
+
     ctx.save();
-    ctx.scale(this.canvas.width / VIEW_W, this.canvas.height / VIEW_H);
+    ctx.scale(scale, scale);
 
     if (s.shakeTimer > 0) {
       const m = s.shakePower * (s.shakeTimer / 0.22);
       ctx.translate((Math.random() - 0.5) * m * 2, (Math.random() - 0.5) * m * 2);
     }
 
-    this.drawParallaxBackdrop(ctx, s);
+    this.drawParallaxBackdrop(ctx, s, viewW);
 
     // World space
     ctx.save();
     ctx.translate(-s.cameraX, 0);
 
     const viewLeft = s.cameraX - 90;
-    const viewRight = s.cameraX + VIEW_W + 90;
+    const viewRight = s.cameraX + viewW + 90;
 
     // Platforms
     for (const p of s.level.platforms) {
@@ -204,22 +209,23 @@ export class AdventureRenderer {
     // Stage banner
     if (s.bannerTimer > 0) {
       const a = Math.min(1, s.bannerTimer * 2);
+      const bw = Math.min(viewW - 24, 360);
       ctx.save();
       ctx.globalAlpha = a;
-      rrect(ctx, VIEW_W / 2 - 190, 58, 380, 50, 14);
+      rrect(ctx, viewW / 2 - bw / 2, 58, bw, 50, 14);
       ctx.fillStyle = 'rgba(22, 13, 42, 0.86)';
       ctx.fill();
       ctx.strokeStyle = s.bannerColor || '#ffd83b';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.textAlign = 'center';
-      ctx.font = '900 15px "Pretendard", sans-serif';
+      ctx.font = '900 14px "Pretendard", sans-serif';
       ctx.fillStyle = s.bannerColor || '#ffd83b';
-      ctx.fillText(s.bannerText, VIEW_W / 2, 79);
+      ctx.fillText(s.bannerText, viewW / 2, 79);
       if (s.bannerSub) {
-        ctx.font = '600 11px "Pretendard", sans-serif';
+        ctx.font = '600 10.5px "Pretendard", sans-serif';
         ctx.fillStyle = '#fff';
-        ctx.fillText(s.bannerSub, VIEW_W / 2, 97);
+        ctx.fillText(s.bannerSub, viewW / 2, 97);
       }
       ctx.restore();
     }
@@ -227,18 +233,18 @@ export class AdventureRenderer {
     ctx.restore();
   }
 
-  drawParallaxBackdrop(ctx, s) {
+  drawParallaxBackdrop(ctx, s, viewW = VIEW_W) {
     const w = s.level.world;
     const g = ctx.createLinearGradient(0, 0, 0, VIEW_H);
     g.addColorStop(0, s.uoTimer > 0 ? '#5c1f00' : w.skyTop);
     g.addColorStop(1, s.uoTimer > 0 ? '#ff9933' : w.skyBottom);
     ctx.fillStyle = g;
-    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillRect(0, 0, viewW, VIEW_H);
 
     // Night stars & concert spotlights OR daytime Maple clouds!
     if (w.dark) {
       for (let i = 0; i < 24; i++) {
-        const sx = ((i * 97 - s.cameraX * 0.08) % VIEW_W + VIEW_W) % VIEW_W;
+        const sx = ((i * 97 - s.cameraX * 0.08) % viewW + viewW) % viewW;
         const sy = 18 + (i * 43) % 150;
         ctx.fillStyle = `rgba(255, 244, 180, ${0.35 + 0.4 * Math.sin(this.time * 3 + i)})`;
         ctx.beginPath();
@@ -249,12 +255,12 @@ export class AdventureRenderer {
       const sweep = Math.sin(this.time * 1.4) * 50;
       ctx.fillStyle = 'rgba(255, 216, 59, 0.08)';
       ctx.beginPath();
-      ctx.moveTo(140, 0); ctx.lineTo(175, 0); ctx.lineTo(250 + sweep, VIEW_H); ctx.lineTo(90 + sweep, VIEW_H);
+      ctx.moveTo(viewW * 0.25, 0); ctx.lineTo(viewW * 0.25 + 35, 0); ctx.lineTo(viewW * 0.25 + 110 + sweep, VIEW_H); ctx.lineTo(viewW * 0.25 - 50 + sweep, VIEW_H);
       ctx.fill();
     } else {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       for (let i = 0; i < 6; i++) {
-        const cx = ((i * 150 - s.cameraX * 0.14 + this.time * 6) % (VIEW_W + 120) + VIEW_W + 120) % (VIEW_W + 120) - 60;
+        const cx = ((i * 150 - s.cameraX * 0.14 + this.time * 6) % (viewW + 120) + viewW + 120) % (viewW + 120) - 60;
         const cy = 42 + (i % 3) * 34;
         ctx.beginPath();
         ctx.arc(cx, cy, 20, 0, Math.PI * 2);
@@ -266,7 +272,8 @@ export class AdventureRenderer {
 
     // Far rounded MapleStory hills
     ctx.fillStyle = w.hillFar;
-    for (let i = -1; i < 7; i++) {
+    const farCount = Math.ceil(viewW / 160) + 3;
+    for (let i = -1; i < farCount; i++) {
       const hx = i * 160 - ((s.cameraX * 0.22) % 160);
       ctx.beginPath();
       ctx.arc(hx + 80, VIEW_H - 12, 118, Math.PI, 0);
@@ -274,7 +281,8 @@ export class AdventureRenderer {
     }
     // Near hills
     ctx.fillStyle = w.hillNear;
-    for (let i = -1; i < 8; i++) {
+    const nearCount = Math.ceil(viewW / 130) + 3;
+    for (let i = -1; i < nearCount; i++) {
       const hx = i * 130 - ((s.cameraX * 0.42) % 130);
       ctx.beginPath();
       ctx.arc(hx + 65, VIEW_H + 8, 86, Math.PI, 0);
@@ -285,7 +293,7 @@ export class AdventureRenderer {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
       ctx.lineWidth = 1.2;
       for (let i = 0; i < 24; i++) {
-        const rx = ((i * 59 + this.time * 40) % VIEW_W);
+        const rx = ((i * 59 + this.time * 40) % viewW);
         const ry = ((i * 71 + this.time * 360) % VIEW_H);
         ctx.beginPath();
         ctx.moveTo(rx, ry);

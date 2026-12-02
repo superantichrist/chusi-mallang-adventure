@@ -15,7 +15,12 @@ export class MallangAdventureEngine {
   constructor(onEvent = () => {}) {
     this.onEvent = onEvent;
     this.nextId = 1;
+    this.viewW = VIEW_W;
     this.state = this.createEmptyState();
+  }
+
+  setViewWidth(w) {
+    if (Number.isFinite(w) && w >= 200) this.viewW = w;
   }
 
   createEmptyState() {
@@ -361,7 +366,8 @@ export class MallangAdventureEngine {
     this.updatePopups(d);
 
     // Smooth camera tracking ahead of Chusi
-    const targetCamX = clamp(s.x - VIEW_W * 0.36, 0, Math.max(0, s.level.width - VIEW_W));
+    const vw = this.viewW || VIEW_W;
+    const targetCamX = clamp(s.x - vw * 0.36, 0, Math.max(0, s.level.width - vw));
     s.cameraX += (targetCamX - s.cameraX) * Math.min(1, d * 8);
 
     // Pitfall safety respawn
