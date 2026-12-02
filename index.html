@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#8fd3ff">
+  <meta name="description" content="메이플스토리·슈퍼마리오 감성 횡스크롤 말랑이·액괴 ASMR 어드벤처! 츄시와 2단 점프하고 6종 액괴를 밟으며 물음표 블록과 지장 오타를 공략하세요!">
+  <meta property="og:title" content="츄시의 말랑 어드벤처!">
+  <meta property="og:description" content="점프하고 착지할 때마다 쫀득·바삭·탱글 액괴 ASMR! 5개 월드 횡스크롤 지하돌 플랫폼 게임.">
+  <meta property="og:type" content="website">
+  <title>츄시의 말랑 어드벤처!</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="preload" href="./assets/chusi.png" as="image">
+  <script src="./audio.js" defer></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="console-shell" id="console-shell" data-screen="home">
+    <!-- 16:9 Side-Scrolling Game Viewport -->
+    <div class="viewport-wrap">
+      <canvas id="game-canvas" class="game-canvas" aria-label="츄시의 말랑 어드벤처 횡스크롤 게임 화면"></canvas>
+
+      <!-- Top In-Game HUD -->
+      <header class="hud" id="hud" hidden>
+        <div class="hud-left">
+          <span class="world-pill" id="hud-world">1-1 말랑 슬라임 초원</span>
+          <span class="hearts-pill" id="hud-hearts">♥♥♥</span>
+        </div>
+        <div class="hud-center">
+          <span class="slime-tag" id="hud-slime">클리어 슬라임 · 쫀득!</span>
+        </div>
+        <div class="hud-right">
+          <span class="score-chip" id="hud-score">★ 0 · 0</span>
+          <button class="icon-btn" id="hud-sound-btn" type="button" aria-label="소리 켜기/끄기">🔊</button>
+          <button class="icon-btn" id="hud-pause-btn" type="button" aria-label="일시정지">❚❚</button>
+        </div>
+      </header>
+
+      <!-- Home Overlay -->
+      <section class="overlay home-overlay" id="home-screen" aria-label="메인 화면">
+        <div class="home-bar">
+          <span class="badge">🍄 SIDE-SCROLLING SLIME ASMR</span>
+          <div class="bar-btns">
+            <button class="icon-btn" id="home-sound-btn" type="button" aria-label="소리">🔊</button>
+            <button class="icon-btn" id="home-studio-btn" type="button" aria-label="ASMR 놀이터">🫧</button>
+          </div>
+        </div>
+        <div class="home-center">
+          <img src="./assets/chusi.png" class="home-chusi" alt="츄시" draggable="false">
+          <div class="home-copy">
+            <h1><span>츄시의</span> 말랑 어드벤처!</h1>
+            <p>달리고 2단 점프하며 6종 액괴 ASMR · 물음표 블록 · 오타 입덕까지!</p>
+            <div class="home-cta-row">
+              <button class="btn btn-primary" id="start-btn" type="button">▶ 모험 출발! (1-1)</button>
+              <button class="btn btn-secondary" id="worlds-btn" type="button">🗺 월드 선택</button>
+              <button class="btn btn-secondary" id="asmr-btn" type="button">🫧 ASMR 놀이터</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay modal-overlay" id="pause-screen" hidden aria-label="일시정지">
+        <div class="card">
+          <h2>잠깐 숨 고르기</h2>
+          <p>PC: ←/→ 이동 · Space/↑ 2단 점프 · ↓ 꾹! 슬램 · X 하트 레스</p>
+          <div class="card-row">
+            <button class="btn btn-primary" id="pause-resume-btn" type="button">계속 모험하기</button>
+            <button class="btn btn-secondary" id="pause-restart-btn" type="button">처음부터 다시</button>
+            <button class="btn btn-secondary" id="pause-home-btn" type="button">메인 화면</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clear / Game Over Overlay -->
+      <section class="overlay modal-overlay" id="result-screen" hidden aria-label="스테이지 결과">
+        <div class="card">
+          <span class="eyebrow" id="result-eyebrow">STAGE CLEAR!</span>
+          <h2 id="result-title">1-1 클리어!</h2>
+          <p id="result-summary">점수 0 · 별사탕 0 · 입덕 0명</p>
+          <div class="card-row">
+            <button class="btn btn-primary" id="result-next-btn" type="button">▶ 다음 월드로!</button>
+            <button class="btn btn-secondary" id="result-retry-btn" type="button">다시 뛰기</button>
+            <button class="btn btn-secondary" id="result-home-btn" type="button">메인 화면</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dedicated Mobile Handheld Gamepad Dock (Zero Screen Overlap in Portrait!) -->
+    <section class="gamepad-dock" id="gamepad-dock" aria-label="게임패드 컨트롤러">
+      <div class="pad-left">
+        <button class="pad-btn dir-btn" id="btn-left" type="button" aria-label="왼쪽 이동">◀</button>
+        <button class="pad-btn dir-btn" id="btn-right" type="button" aria-label="오른쪽 이동">▶</button>
+      </div>
+      <div class="pad-mid">
+        <div class="pad-hint" id="pad-hint">2단 점프 + 꾹! 슬램으로 액괴 ASMR!</div>
+      </div>
+      <div class="pad-right">
+        <div class="action-sub-row">
+          <button class="pad-btn sub-btn slam-key" id="btn-slam" type="button">꾹! 슬램</button>
+          <button class="pad-btn sub-btn res-key" id="btn-res" type="button">♥ 레스</button>
+        </div>
+        <button class="pad-btn jump-key" id="btn-jump" type="button">
+          <strong>JUMP</strong>
+          <small>2단 점프!</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- Modal (World Select / ASMR Studio) -->
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <section class="modal-box" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
+        <header class="modal-head">
+          <h2 id="modal-title">월드 선택</h2>
+          <button class="icon-btn" id="modal-close-btn" type="button" aria-label="닫기">✕</button>
+        </header>
+        <div class="modal-body" id="modal-body"></div>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
